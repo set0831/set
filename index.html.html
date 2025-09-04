@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>价值计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #3498db;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .shared-inputs {
+            padding: 20px;
+            background: #e8f4fc;
+            border-bottom: 1px solid #c3e6fc;
+        }
+        
+        .shared-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .shared-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .calculator-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .calculator-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            margin: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tp-section {
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .tp-subsection {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f4fc;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .result h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .position-result {
+            margin-top: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid #4caf50;
+        }
+        
+        .position-label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .position-value {
+            font-size: 1.2rem;
+            color: #2c3e50;
+        }
+        
+        .instructions {
+            padding: 20px;
+            background: #fff8e1;
+            border-radius: 10px;
+            margin: 20px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator-container {
+                flex-direction: column;
+            }
+            
+            .calculator-section, .tp-subsection {
+                min-width: 100%;
+            }
+            
+            .shared-group {
+                flex-direction: column;
+            }
+            
+            .tp-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>价值计算器</h1>
+            <p class="description">基于Excel计算逻辑的网页实现</p>
+        </header>
+        
+        <div class="shared-inputs">
+            <h2>共享参数</h2>
+            <div class="shared-group">
+                <div class="shared-item">
+                    <label for="shared-price">价格</label>
+                    <input type="number" id="shared-price" placeholder="输入价格" step="0.00001">
+                </div>
+                <div class="shared-item">
+                    <label for="shared-cutloss">Cutloss</label>
+                    <input type="number" id="shared-cutloss" placeholder="输入Cutloss" step="0.00001">
+                </div>
+                <div class="shared-item">
+                    <label for="rrr">RRR (风险回报比)</label>
+                    <input type="number" id="rrr" placeholder="输入RRR" value="1.5" step="0.1">
+                </div>
+            </div>
+        </div>
+        
+        <div class="calculator-container">
+            <div class="calculator-section">
+                <h2>Prop 计算</h2>
+                <div class="input-group">
+                    <label for="prop-damage">Damage Cost</label>
+                    <input type="number" id="prop-damage" placeholder="输入Damage Cost" step="0.00001">
+                </div>
+                
+                <div class="result">
+                    <h3>计算结果 (Lot)</h3>
+                    <div class="result-value" id="prop-result">0.00</div>
+                </div>
+            </div>
+            
+            <div class="calculator-section">
+                <h2>X 计算</h2>
+                <div class="input-group">
+                    <label for="x-damage">Damage Cost</label>
+                    <input type="number" id="x-damage" placeholder="输入Damage Cost" step="0.00001">
+                </div>
+                
+                <div class="result">
+                    <h3>计算结果 (Lot)</h3>
+                    <div class="result-value" id="x-result">0.00</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tp-section">
+            <div class="tp-subsection">
+                <h2>TP 位置计算</h2>
+                <div class="result">
+                    <h3>TP 值</h3>
+                    <div class="result-value" id="tp-value">0.00</div>
+                </div>
+            </div>
+            
+            <div class="tp-subsection">
+                <h2>LONG 位置</h2>
+                <div class="position-result">
+                    <div class="position-label">EP (入场价格)</div>
+                    <div class="position-value" id="long-ep">0.00</div>
+                </div>
+                <div class="position-result">
+                    <div class="position-label">CL (止损价格)</div>
+                    <div class="position-value" id="long-cl">0.00</div>
+                </div>
+                <div class="position-result">
+                    <div class="position-label">TP (止盈价格)</div>
+                    <div class="position-value" id="long-tp">0.00</div>
+                </div>
+            </div>
+            
+            <div class="tp-subsection">
+                <h2>SHORT 位置</h2>
+                <div class="position-result">
+                    <div class="position-label">EP (入场价格)</div>
+                    <div class="position-value" id="short-ep">0.00</div>
+                </div>
+                <div class="position-result">
+                    <div class="position-label">CL (止损价格)</div>
+                    <div class="position-value" id="short-cl">0.00</div>
+                </div>
+                <div class="position-result">
+                    <div class="position-label">TP (止盈价格)</div>
+                    <div class="position-value" id="short-tp">0.00</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>使用说明</h3>
+            <ul>
+                <li>在上方"共享参数"区域输入价格、Cutloss和RRR值</li>
+                <li>在Prop或X部分输入Damage Cost值</li>
+                <li>Lot值将根据公式 <strong>Lot = Damage Cost / Cutloss</strong> 自动计算</li>
+                <li>TP值根据公式 <strong>TP = Cutloss * RRR</strong> 计算</li>
+                <li>LONG位置: EP=价格, CL=价格-Cutloss, TP=价格+TP值</li>
+                <li>SHORT位置: EP=价格, CL=价格+Cutloss, TP=价格-TP值</li>
+                <li>所有字段都支持小数输入</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 获取共享输入字段
+        const sharedPrice = document.getElementById('shared-price');
+        const sharedCutloss = document.getElementById('shared-cutloss');
+        const rrrInput = document.getElementById('rrr');
+        
+        // 获取Damage Cost输入字段
+        const propDamage = document.getElementById('prop-damage');
+        const xDamage = document.getElementById('x-damage');
+        
+        // 获取结果显示元素
+        const propResult = document.getElementById('prop-result');
+        const xResult = document.getElementById('x-result');
+        const tpValue = document.getElementById('tp-value');
+        
+        // 获取LONG和SHORT位置显示元素
+        const longEP = document.getElementById('long-ep');
+        const longCL = document.getElementById('long-cl');
+        const longTP = document.getElementById('long-tp');
+        const shortEP = document.getElementById('short-ep');
+        const shortCL = document.getElementById('short-cl');
+        const shortTP = document.getElementById('short-tp');
+        
+        // 为所有输入字段添加事件监听器
+        function addEventListeners() {
+            // 共享字段监听
+            sharedPrice.addEventListener('input', calculateAll);
+            sharedCutloss.addEventListener('input', calculateAll);
+            rrrInput.addEventListener('input', calculateAll);
+            
+            // Damage Cost字段监听
+            propDamage.addEventListener('input', calculateProp);
+            xDamage.addEventListener('input', calculateX);
+        }
+        
+        // 计算所有结果
+        function calculateAll() {
+            calculateProp();
+            calculateX();
+            calculateTP();
+            calculatePositions();
+        }
+        
+        // 计算Prop的Lot值
+        function calculateProp() {
+            const damage = parseFloat(propDamage.value);
+            const cutloss = parseFloat(sharedCutloss.value);
+            
+            if (isNaN(damage) || isNaN(cutloss)) {
+                propResult.textContent = '0.00';
+                return;
+            }
+            
+            if (cutloss === 0) {
+                propResult.textContent = '无穷大';
+                return;
+            }
+            
+            const lot = damage / cutloss;
+            propResult.textContent = lot.toFixed(5);
+        }
+        
+        // 计算X的Lot值
+        function calculateX() {
+            const damage = parseFloat(xDamage.value);
+            const cutloss = parseFloat(sharedCutloss.value);
+            
+            if (isNaN(damage) || isNaN(cutloss)) {
+                xResult.textContent = '0.00';
+                return;
+            }
+            
+            if (cutloss === 0) {
+                xResult.textContent = '无穷大';
+                return;
+            }
+            
+            const lot = damage / cutloss;
+            xResult.textContent = lot.toFixed(5);
+        }
+        
+        // 计算TP值
+        function calculateTP() {
+            const cutloss = parseFloat(sharedCutloss.value);
+            const rrr = parseFloat(rrrInput.value);
+            
+            if (isNaN(cutloss) || isNaN(rrr)) {
+                tpValue.textContent = '0.00';
+                return;
+            }
+            
+            const tp = cutloss * rrr;
+            tpValue.textContent = tp.toFixed(5);
+        }
+        
+        // 计算LONG和SHORT位置
+        function calculatePositions() {
+            const price = parseFloat(sharedPrice.value);
+            const cutloss = parseFloat(sharedCutloss.value);
+            const rrr = parseFloat(rrrInput.value);
+            
+            if (isNaN(price) || isNaN(cutloss) || isNaN(rrr)) {
+                resetPositions();
+                return;
+            }
+            
+            const tp = cutloss * rrr;
+            
+            // LONG位置计算
+            longEP.textContent = price.toFixed(5);
+            longCL.textContent = (price - cutloss).toFixed(5);
+            longTP.textContent = (price + tp).toFixed(5);
+            
+            // SHORT位置计算
+            shortEP.textContent = price.toFixed(5);
+            shortCL.textContent = (price + cutloss).toFixed(5);
+            shortTP.textContent = (price - tp).toFixed(5);
+        }
+        
+        // 重置位置显示
+        function resetPositions() {
+            longEP.textContent = '0.00';
+            longCL.textContent = '0.00';
+            longTP.textContent = '0.00';
+            shortEP.textContent = '0.00';
+            shortCL.textContent = '0.00';
+            shortTP.textContent = '0.00';
+        }
+        
+        // 初始化事件监听
+        addEventListeners();
+    </script>
+</body>
+</html>
